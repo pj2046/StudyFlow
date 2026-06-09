@@ -1,0 +1,154 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>StudyFlow</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="app-header">
+<h1 class="app-title">StudyFlow</h1>
+<div class="header-actions">
+<button id="themeToggleBtn" class="btn small ghost" aria-label="Cambiar tema">Modo oscuro</button>
+<button id="profileBtn" class="btn small ghost">Perfil</button>
+</div>
+</header>
+
+<main class="container">
+<!-- Sección de registro -->
+<section id="register-section" class="card center">
+<h2>Crear cuenta</h2>
+<p class="muted">¡Bienvenido! Crea una cuenta para empezar a organizar tus tareas.</p>
+<div class="form-row">
+<label for="nameInput">Nombre</label>
+<input id="nameInput" type="text" placeholder="Tu nombre" />
+</div>
+<div class="form-row">
+<label for="gradeInput">Grado</label>
+<input id="gradeInput" type="text" placeholder="Ej. 5to grado" />
+</div>
+<div class="actions">
+<button id="createAccountBtn" class="btn primary">Crear cuenta</button>
+</div>
+</section>
+
+<!-- Sección de inicio -->
+<section id="home-section" class="hidden">
+<div class="card">
+<div class="home-header">
+<div>
+<h2 id="greeting">Hola, estudiante 👋</h2>
+<p class="muted">Bienvenido de nuevo</p>
+</div>
+<div>
+<button id="addTaskBtn" class="btn primary">Agregar tarea</button>
+</div>
+</div>
+<div class="filters" aria-label="Filtros de tareas">
+<label for="filterSubject">Materia:</label>
+<select id="filterSubject">
+<option value="All">Todas</option>
+</select>
+<label for="filterImportance">Importancia:</label>
+<select id="filterImportance">
+<option value="All">Todas</option>
+<option value="Low">Baja</option>
+<option value="Medium">Media</option>
+<option value="High">Alta</option>
+</select>
+<button id="clearFiltersBtn" class="btn ghost">Borrar</button>
+</div>
+<div class="sorts" aria-label="Orden de tareas">
+<label for="sortTasksBy">Ordenar por:</label>
+<select id="sortTasksBy">
+<option value="soonest">Fecha y hora más cercanas</option>
+<option value="latest">Fecha y hora más lejanas</option>
+</select>
+</div>
+<div class="legend" aria-hidden="false">
+<div class="legend-item"><span class="dot low"></span>Baja</div>
+<div class="legend-item"><span class="dot med"></span>Media</div>
+<div class="legend-item"><span class="dot high"></span>Alta</div>
+<div class="legend-item shortcut">Atajos: <strong>N</strong> Nueva, <strong>P</strong> Perfil, <strong>Esc</strong> Inicio</div>
+</div>
+<div class="notifications-card">
+<div class="notifications-header">
+<h3>Notificaciones</h3>
+<p class="muted">Te muestra cuánto tiempo queda para cada tarea.</p>
+</div>
+<div id="notificationsContainer" class="notifications"></div>
+</div>
+<div id="tasksContainer" class="tasks-grid">
+<!-- Aquí se muestran las tareas -->
+</div>
+</div>
+</section>
+
+<!-- Sección de crear tarea -->
+<section id="create-task-section" class="card hidden">
+<h2>Agregar tarea</h2>
+<div class="form-row">
+<label for="taskTitle">Nombre de la tarea</label>
+<input id="taskTitle" type="text" placeholder="Ej. Tarea de matemáticas" />
+</div>
+<div class="form-row">
+<label for="taskSubject">Materia</label>
+<input id="taskSubject" type="text" placeholder="Ej. Matemáticas" />
+</div>
+<div class="form-row">
+<label for="taskDateTime">Fecha y hora de entrega</label>
+<input id="taskDateTime" type="datetime-local" />
+</div>
+<div class="form-row helper-row">
+<label>Importancia automática</label>
+<div class="auto-importance">Se ajusta según qué tan cerca esté la fecha y hora de entrega. <strong id="autoImportancePreview">Media</strong></div>
+</div>
+<div class="actions">
+<button id="saveTaskBtn" class="btn primary">Guardar tarea</button>
+<button id="cancelTaskBtn" class="btn ghost">Cancelar</button>
+</div>
+</section>
+
+<!-- Sección de perfil -->
+<section id="profile-section" class="card hidden">
+<h2>Perfil</h2>
+<div class="profile-row">
+<div><strong>Nombre:</strong> <span id="profileName"></span></div>
+<div><strong>Grado:</strong> <span id="profileGrade"></span></div>
+</div>
+<div class="profile-stats">
+<div><strong>Completadas:</strong> <span id="completedCount">0</span></div>
+<div><strong>Atrasadas:</strong> <span id="overdueCount">0</span></div>
+<div><strong>Pendientes:</strong> <span id="leftCount">0</span></div>
+<div><strong>Puntos:</strong> <span id="pointsCount">0</span></div>
+</div>
+<div class="actions">
+<button id="editProfileBtn" class="btn">Editar perfil</button>
+<button id="deleteAccountBtn" class="btn danger">Eliminar cuenta</button>
+<button id="closeProfileBtn" class="btn ghost">Cerrar</button>
+</div>
+<div id="editProfileForm" class="hidden">
+<div class="form-row">
+<label for="editName">Nombre</label>
+<input id="editName" type="text" />
+</div>
+<div class="form-row">
+<label for="editGrade">Grado</label>
+<input id="editGrade" type="text" />
+</div>
+<div class="actions">
+<button id="saveProfileBtn" class="btn primary">Guardar</button>
+<button id="cancelEditProfileBtn" class="btn ghost">Cancelar</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="app-footer">
+<small class="muted">StudyFlow — planificador sencillo para estudiantes</small>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
