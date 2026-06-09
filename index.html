@@ -45,6 +45,25 @@
 <button id="addTaskBtn" class="btn primary">Agregar tarea</button>
 </div>
 </div>
+<div class="dashboard-card" aria-label="Resumen del usuario">
+<div class="dashboard-main">
+<div class="dashboard-avatar" id="dashboardAvatar">U</div>
+<div>
+<div class="dashboard-eyebrow">Mi tablero <span class="decor-slot" data-decoration-slot="dashboard"></span></div>
+<h3 id="dashboardUsername">Usuario</h3>
+<p class="muted">Recompensas cosméticas y progreso general.</p>
+</div>
+</div>
+<div class="dashboard-stats">
+<div><span>⭐ Points</span><strong id="dashboardPoints">0</strong></div>
+<div><span>📌 Pending</span><strong id="dashboardPending">0</strong></div>
+<div><span>✅ Completed</span><strong id="dashboardCompleted">0</strong></div>
+<div><span>💳 Spent</span><strong id="dashboardSpent">0</strong></div>
+</div>
+<div class="dashboard-actions">
+<button id="openShopBtn" class="btn primary">Open Shop</button>
+</div>
+</div>
 <div class="filters" aria-label="Filtros de tareas">
 <label for="filterSubject">Materia:</label>
 <select id="filterSubject">
@@ -142,6 +161,38 @@
 <button id="cancelEditProfileBtn" class="btn ghost">Cancelar</button>
 </div>
 </div>
+</section>
+
+<!-- Sección de shop -->
+<section id="shop-section" class="card hidden">
+<div class="shop-header">
+<div>
+<div class="dashboard-eyebrow">Shop <span class="decor-slot" data-decoration-slot="shop"></span></div>
+<h2>Cosmetic Rewards</h2>
+<p class="muted">Spend points only on visual customization. No task advantages.</p>
+</div>
+<div class="shop-header-actions">
+<div class="shop-balance">Points balance: <strong id="shopBalance">0</strong></div>
+<button id="closeShopBtn" class="btn ghost">Back</button>
+</div>
+</div>
+<div class="shop-equipped card-inner">
+<div>Theme: <strong id="equippedThemeLabel">Classic Dark</strong></div>
+<div>Card style: <strong id="equippedStyleLabel">Classic</strong></div>
+<div>Decoration: <strong id="equippedDecorationLabel">Stars</strong></div>
+</div>
+<section class="shop-category">
+<h3>Background Themes</h3>
+<div id="shopThemesList" class="shop-grid"></div>
+</section>
+<section class="shop-category">
+<h3>Card Styles</h3>
+<div id="shopStylesList" class="shop-grid"></div>
+</section>
+<section class="shop-category">
+<h3>Decorations</h3>
+<div id="shopDecorationsList" class="shop-grid"></div>
+</section>
 </section>
 </main>
 

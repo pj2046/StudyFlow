@@ -3,11 +3,49 @@
 
 const USER_KEY = 'studyflow_user';
 const TASKS_KEY = 'studyflow_tasks';
+const SHOP_KEY = 'studyflow_shop';
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // Filter state
 let currentFilters = { subject: 'All', importance: 'All' };
 let currentSortMode = 'soonest';
+
+const SHOP_CATALOG = {
+  themes: [
+    { id: 'classic-dark', name: 'Classic Dark', cost: 0, accent: '🌙', description: 'La base limpia y equilibrada.' },
+    { id: 'space', name: 'Space', cost: 100, accent: '✨', description: 'Gradientes profundos y brillo sutil.' },
+    { id: 'ocean', name: 'Ocean', cost: 150, accent: '🌊', description: 'Azules suaves y sensación de calma.' },
+    { id: 'forest', name: 'Forest', cost: 200, accent: '🌿', description: 'Tonos verdes y aire natural.' },
+    { id: 'volcanic', name: 'Volcanic', cost: 300, accent: '🔥', description: 'Contrastes cálidos y energía intensa.' },
+  ],
+  styles: [
+    { id: 'classic', name: 'Classic', cost: 0, accent: '◻️', description: 'El estilo base, limpio y neutral.' },
+    { id: 'shiny', name: 'Shiny', cost: 100, accent: '✦', description: 'Sombras suaves y brillo pulido.' },
+    { id: 'minimalist', name: 'Minimalist', cost: 150, accent: '—', description: 'Más aire, menos ruido visual.' },
+    { id: 'futuristic', name: 'Futuristic', cost: 250, accent: '◌', description: 'Bordes nítidos y acento tecnológico.' },
+    { id: 'pixel', name: 'Pixel Art', cost: 300, accent: '▣', description: 'Toque retro con esquinas marcadas.' },
+  ],
+  decorations: [
+    { id: 'stars', name: 'Stars', cost: 0, accent: '⭐' },
+    { id: 'flames', name: 'Flames', cost: 0, accent: '🔥' },
+    { id: 'crystals', name: 'Crystals', cost: 0, accent: '💎' },
+    { id: 'gears', name: 'Gears', cost: 0, accent: '⚙️' },
+    { id: 'moon', name: 'Moon', cost: 0, accent: '🌙' },
+  ]
+};
+
+const DEFAULT_SHOP_STATE = {
+  purchased: {
+    themes: ['classic-dark'],
+    styles: ['classic'],
+    decorations: ['stars', 'flames', 'crystals', 'gears', 'moon']
+  },
+  equipped: {
+    theme: 'classic-dark',
+    cardStyle: 'classic',
+    decoration: 'stars'
+  }
+};
 
 // --- Utility helpers ---
 function qs(id){ return document.getElementById(id); }
@@ -21,6 +59,77 @@ function loadTasks(){
   return raw ? JSON.parse(raw) : [];
 }
 function saveTasks(tasks){ localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); }
+function saveShopState(state){ localStorage.setItem(SHOP_KEY, JSON.stringify(state)); }
+function cloneDefaultShopState(){ return JSON.parse(JSON.stringify(DEFAULT_SHOP_STATE)); }
+function loadShopState(){
+  const raw = localStorage.getItem(SHOP_KEY);
+  if(!raw){
+    const state = cloneDefaultShopState();
+    saveShopState(state);
+    return state;
+  }
+  try{
+    const parsed = JSON.parse(raw);
+    const state = cloneDefaultShopState();
+    state.purchased.themes = Array.from(new Set([...(parsed.purchased?.themes || []), ...state.purchased.themes]));
+    state.purchased.styles = Array.from(new Set([...(parsed.purchased?.styles || []), ...state.purchased.styles]));
+    state.purchased.decorations = Array.from(new Set([...(parsed.purchased?.decorations || []), ...state.purchased.decorations]));
+    state.equipped.theme = parsed.equipped?.theme || state.equipped.theme;
+    state.equipped.cardStyle = parsed.equipped?.cardStyle || state.equipped.cardStyle;
+    state.equipped.decoration = parsed.equipped?.decoration || state.equipped.decoration;
+    saveShopState(state);
+    return state;
+  } catch {
+    const state = cloneDefaultShopState();
+    saveShopState(state);
+    return state;
+  }
+}
+
+function getShopItem(category, id){
+  return SHOP_CATALOG[category].find(item => item.id === id);
+}
+
+function getShopState(){
+  return loadShopState();
+}
+
+function getShopSpentPoints(state = getShopState()){
+  const paidThemeCosts = state.purchased.themes.reduce((total, id) => total + (getShopItem('themes', id)?.cost || 0), 0);
+  const paidStyleCosts = state.purchased.styles.reduce((total, id) => total + (getShopItem('styles', id)?.cost || 0), 0);
+  return paidThemeCosts + paidStyleCosts;
+}
+
+function getShopLabel(category, id){
+  const item = getShopItem(category, id);
+  return item ? item.name : 'Classic';
+}
+
+function getDecorationAccent(id){
+  const item = getShopItem('decorations', id);
+  return item ? item.accent : '⭐';
+}
+
+function isUnlocked(category, id, state = getShopState()){
+  return state.purchased[category].includes(id);
+}
+
+function applyShopCosmetics(){
+  const state = getShopState();
+  const body = document.body;
+  const themeClasses = SHOP_CATALOG.themes.map(item => `shop-theme-${item.id}`);
+  const styleClasses = SHOP_CATALOG.styles.map(item => `card-style-${item.id}`);
+  body.classList.remove(...themeClasses, ...styleClasses);
+  body.classList.add(`card-style-${state.equipped.cardStyle}`);
+  body.dataset.decoration = state.equipped.decoration;
+  if(body.classList.contains('dark')){
+    body.classList.add(`shop-theme-${state.equipped.theme}`);
+  }
+  const accent = getDecorationAccent(state.equipped.decoration);
+  document.querySelectorAll('[data-decoration-slot]').forEach(slot => {
+    slot.textContent = accent;
+  });
+}
 function pad2(value){ return String(value).padStart(2, '0'); }
 function getLocalDateTimeValue(date = new Date()){
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
@@ -97,6 +206,7 @@ function createUser(){
   }
   const user = { name, grade };
   saveUser(user);
+  loadShopState();
   // initialize empty tasks
   if(!localStorage.getItem(TASKS_KEY)) saveTasks([]);
   showHome();
@@ -104,7 +214,7 @@ function createUser(){
 
 // --- Navigation / UI ---
 function hideAll(){
-  ['register-section','home-section','create-task-section','profile-section'].forEach(id=>qs(id).classList.add('hidden'));
+  ['register-section','home-section','create-task-section','profile-section','shop-section'].forEach(id=>qs(id).classList.add('hidden'));
 }
 
 function showRegister(){
@@ -118,7 +228,16 @@ function showHome(){
   hideAll();
   qs('home-section').classList.remove('hidden');
   qs('greeting').textContent = `Hola, ${user.name} 👋`;
+  renderDashboard();
   renderTasks();
+}
+
+function showShop(){
+  const user = loadUser();
+  if(!user){ showRegister(); return; }
+  hideAll();
+  qs('shop-section').classList.remove('hidden');
+  renderShop();
 }
 
 function showCreateTask(){
@@ -158,6 +277,7 @@ function showProfile(){
 
 function getTaskStats(){
   const tasks = loadTasks();
+  const shopState = getShopState();
   let completed = 0;
   let overdue = 0;
   let left = 0;
@@ -173,7 +293,9 @@ function getTaskStats(){
     completed,
     overdue,
     left,
-    points: Math.max(0, (completed * 10) - (overdue * 5))
+    earnedPoints: Math.max(0, (completed * 10) - (overdue * 5)),
+    spentPoints: getShopSpentPoints(shopState),
+    points: Math.max(0, Math.max(0, (completed * 10) - (overdue * 5)) - getShopSpentPoints(shopState))
   };
 }
 
@@ -183,6 +305,133 @@ function renderProfileStats(){
   qs('overdueCount').textContent = stats.overdue;
   qs('leftCount').textContent = stats.left;
   qs('pointsCount').textContent = stats.points;
+}
+
+function renderDashboard(){
+  const user = loadUser();
+  if(!user) return;
+  const stats = getTaskStats();
+  const avatar = qs('dashboardAvatar');
+  const username = qs('dashboardUsername');
+  const points = qs('dashboardPoints');
+  const pending = qs('dashboardPending');
+  const completed = qs('dashboardCompleted');
+  const spent = qs('dashboardSpent');
+  if(avatar) avatar.textContent = (user.name || '?').trim().charAt(0).toUpperCase();
+  if(username) username.textContent = user.name;
+  if(points) points.textContent = stats.points;
+  if(pending) pending.textContent = stats.left;
+  if(completed) completed.textContent = stats.completed;
+  if(spent) spent.textContent = stats.spentPoints;
+}
+
+function renderShop(){
+  const state = getShopState();
+  const balance = getTaskStats().points;
+  const equippedTheme = qs('equippedThemeLabel');
+  const equippedStyle = qs('equippedStyleLabel');
+  const equippedDecoration = qs('equippedDecorationLabel');
+  if(equippedTheme) equippedTheme.textContent = getShopLabel('themes', state.equipped.theme);
+  if(equippedStyle) equippedStyle.textContent = getShopLabel('styles', state.equipped.cardStyle);
+  if(equippedDecoration) equippedDecoration.textContent = getShopLabel('decorations', state.equipped.decoration);
+  if(qs('shopBalance')) qs('shopBalance').textContent = balance;
+
+  renderShopCategory('shopThemesList', 'themes', balance);
+  renderShopCategory('shopStylesList', 'styles', balance);
+  renderShopCategory('shopDecorationsList', 'decorations', balance);
+  applyShopCosmetics();
+}
+
+function renderShopCategory(containerId, category, balance){
+  const container = qs(containerId);
+  if(!container) return;
+  const state = getShopState();
+  container.innerHTML = '';
+  SHOP_CATALOG[category].forEach(item => {
+    const owned = isUnlocked(category, item.id, state);
+    const active = category === 'themes' ? state.equipped.theme === item.id : category === 'styles' ? state.equipped.cardStyle === item.id : state.equipped.decoration === item.id;
+    const card = document.createElement('div');
+    card.className = 'shop-item';
+    if(active) card.classList.add('active');
+
+    const badge = document.createElement('div');
+    badge.className = 'shop-item-badge';
+    badge.textContent = item.accent;
+
+    const title = document.createElement('h4');
+    title.textContent = item.name;
+
+    const description = document.createElement('p');
+    description.className = 'muted';
+    description.textContent = item.description || 'Cosmético y ligero.';
+
+    const footer = document.createElement('div');
+    footer.className = 'shop-item-footer';
+
+    const cost = document.createElement('span');
+    cost.className = 'shop-cost';
+    cost.textContent = item.cost === 0 ? 'Free' : `${item.cost} pts`;
+
+    const button = document.createElement('button');
+    button.className = 'btn small primary';
+    if(active){
+      button.textContent = 'Active';
+      button.disabled = true;
+    } else if(owned || item.cost === 0){
+      button.textContent = 'Equip';
+      button.addEventListener('click', ()=>equipShopItem(category, item.id));
+    } else {
+      button.textContent = item.cost > balance ? 'Need points' : 'Buy';
+      button.disabled = item.cost > balance;
+      button.addEventListener('click', ()=>buyShopItem(category, item.id));
+    }
+
+    footer.appendChild(cost);
+    footer.appendChild(button);
+    card.appendChild(badge);
+    card.appendChild(title);
+    card.appendChild(description);
+    card.appendChild(footer);
+    container.appendChild(card);
+  });
+}
+
+function refreshAfterShopChange(){
+  applyShopCosmetics();
+  renderDashboard();
+  renderProfileStats();
+  if(qs('home-section') && !qs('home-section').classList.contains('hidden')) renderTasks();
+  if(qs('shop-section') && !qs('shop-section').classList.contains('hidden')) renderShop();
+}
+
+function equipShopItem(category, id){
+  const state = getShopState();
+  if(!isUnlocked(category, id, state)) return;
+  if(category === 'themes') state.equipped.theme = id;
+  if(category === 'styles') state.equipped.cardStyle = id;
+  if(category === 'decorations') state.equipped.decoration = id;
+  saveShopState(state);
+  refreshAfterShopChange();
+}
+
+function buyShopItem(category, id){
+  const state = getShopState();
+  const item = getShopItem(category, id);
+  if(!item || isUnlocked(category, id, state)){
+    equipShopItem(category, id);
+    return;
+  }
+  const balance = getTaskStats().points;
+  if(item.cost > balance){
+    alert('No tienes puntos suficientes para comprar este artículo.');
+    return;
+  }
+  state.purchased[category].push(id);
+  if(category === 'themes') state.equipped.theme = id;
+  if(category === 'styles') state.equipped.cardStyle = id;
+  if(category === 'decorations') state.equipped.decoration = id;
+  saveShopState(state);
+  refreshAfterShopChange();
 }
 
 function renderNotifications(){
@@ -259,6 +508,7 @@ function updateAutoImportancePreview(){
 
 function renderTasks(){
   renderNotifications();
+  renderDashboard();
   populateSubjectFilter();
   const container = qs('tasksContainer');
   container.innerHTML = '';
@@ -405,6 +655,7 @@ function deleteAccount(){
   if(!confirm('¿Eliminar cuenta y todas las tareas? Esto no puede deshacerse.')) return;
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(TASKS_KEY);
+  localStorage.removeItem(SHOP_KEY);
   showRegister();
 }
 
@@ -435,6 +686,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
   if(qs('filterImportance')) qs('filterImportance').addEventListener('change', (e)=>{ currentFilters.importance = e.target.value; renderTasks(); });
   if(qs('clearFiltersBtn')) qs('clearFiltersBtn').addEventListener('click', clearFilters);
   if(qs('sortTasksBy')) qs('sortTasksBy').addEventListener('change', (e)=>{ setSortMode(e.target.value); });
+  if(qs('openShopBtn')) qs('openShopBtn').addEventListener('click', showShop);
+  if(qs('closeShopBtn')) qs('closeShopBtn').addEventListener('click', showHome);
   qs('profileBtn').addEventListener('click', showProfile);
   qs('closeProfileBtn').addEventListener('click', showHome);
   qs('deleteAccountBtn').addEventListener('click', deleteAccount);
@@ -449,7 +702,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
   // populate filters initially
   populateSubjectFilter();
+  loadShopState();
   applySavedTheme();
+  applyShopCosmetics();
   if(qs('sortTasksBy')) qs('sortTasksBy').value = currentSortMode;
   if(qs('taskDateTime')) qs('taskDateTime').addEventListener('input', updateAutoImportancePreview);
 
@@ -496,4 +751,5 @@ function applySavedTheme(){
     document.body.classList.remove('dark');
     if(qs('themeToggleBtn')) qs('themeToggleBtn').textContent = 'Modo oscuro';
   }
+  applyShopCosmetics();
 }
